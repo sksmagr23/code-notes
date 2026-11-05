@@ -562,6 +562,43 @@ vector<int> countEvents(vector<pair<int,int>>& events, vector<int>& queries) {
 
 > Important: The ordering `start -> query -> end` ensures an interval is counted at both its entry and exit time. For half-open intervals `[start, end)`, the end event should instead be processed before a query at the same coordinate.
 
+### Example 2: Maximum Number of Overlapping Intervals
+
+Given intervals `[l, r]`, find the maximum number of intervals active at any point.
+
+Create:
+- `(l, +1)` for every interval start.
+- `(r, -1)` for every interval end.
+
+For inclusive intervals, process starts before ends at the same coordinate.
+
+```cpp
+int maxOverlappingIntervals(vector<pair<int, int>>& intervals) {
+    vector<pair<int, int>> events;
+
+    for (auto [l, r] : intervals) {
+        events.push_back({l, +1});
+        events.push_back({r, -1});
+    }
+
+    // For equal coordinates, +1 must come before -1.
+    sort(events.begin(), events.end(), [](auto& a, auto& b) {
+        if (a.first != b.first) return a.first < b.first;
+        return a.second > b.second;
+    });
+
+    int active = 0;
+    int ans = 0;
+
+    for (auto [x, delta] : events) {
+        active += delta;
+        ans = max(ans, active);
+    }
+
+    return ans;
+}
+```
+
 ### When to Use Sweep Line
 
 - Counting intervals active at a given time.
