@@ -471,3 +471,104 @@ vector<int> diffArray(vector<int>& arr, vector<vector<int>> & queries) {
 ```
 
 ---
+
+## Sweep Line Algorithm
+
+The **Sweep Line Algorithm** is a technique used to solve problems involving intervals, events, points, or geometric objects. Imagine a vertical or horizontal line moving across the coordinate axis. At each position, process the events that start or end there while maintaining the information needed to answer the problem.
+
+Instead of checking every interval or pair of objects against every query, sort the relevant events and process them in order. This often reduces a brute-force solution to **O((N + Q) log(N + Q))** or **O(N log N)**.
+
+### Core Idea
+
+1. Convert each interval/object into one or more events.
+2. Sort events by coordinate or time.
+3. Move through the sorted events from left to right.
+4. Maintain the currently active intervals/objects in a data structure or counter.
+5. Answer queries when the sweep reaches their coordinates.
+
+The exact event ordering matters, especially when intervals are inclusive or exclusive.
+
+### Example 1: Count Active Events at Query Times (Inclusive Intervals)
+
+Given events represented by `(entryTime, duration)`, an event is active from:
+
+\[
+[entryTime,\ entryTime + duration]
+\]
+
+Both endpoints are included. For each query time `t`, return the number of events satisfying:
+
+\[
+entryTime \le t \le entryTime + duration
+\]
+
+A direct approach checks every event for every query, taking **O(N × Q)** time.
+
+#### Sweep Line with Sorted Events
+
+For each event, create:
+- `(entryTime, +1)`: the event becomes active.
+- `(entryTime + duration, -1)`: the event stops being active, but because the interval is inclusive, it must still be counted at this ending time.
+
+To handle inclusive endpoints correctly, process **start events before queries, and queries before end events** when they have the same time.
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+vector<int> countEvents(vector<pair<int,int>>& events, vector<int>& queries) {
+    vector<pair<int,int>> sweep;
+
+    for (auto [start, duration] : events) {
+        int end = start + duration;
+
+        sweep.push_back({start, 1});
+        sweep.push_back({end + 1, -1});
+    }
+
+    sort(sweep.begin(), sweep.end());
+
+    vector<pair<int,int>> sortedQueries;
+
+    for (int i = 0; i < queries.size(); i++) {
+        sortedQueries.push_back({queries[i], i});
+    }
+
+    sort(sortedQueries.begin(), sortedQueries.end());
+    vector<int> ans(queries.size());
+
+    int active = 0;
+    int j = 0;
+    for (auto [time, idx] : sortedQueries) {
+
+        while (j < sweep.size() && sweep[j].first <= time) {
+            active += sweep[j].second;
+            j++;
+        }
+
+        ans[idx] = active;
+    }
+
+    return ans;
+}
+```
+
+**Complexity:**
+- Creating events: `O(N + Q)`
+- Sorting: `O((N + Q) log(N + Q))`
+- Sweeping: `O(N + Q)`
+- Total: **O((N + Q) log(N + Q))**
+- Space: **O(N + Q)**
+
+> Important: The ordering `start -> query -> end` ensures an interval is counted at both its entry and exit time. For half-open intervals `[start, end)`, the end event should instead be processed before a query at the same coordinate.
+
+### When to Use Sweep Line
+
+- Counting intervals active at a given time.
+- Finding maximum or minimum overlap.
+- Detecting whether intervals intersect.
+- Processing time-based entry/exit events.
+- Geometry problems involving line segments, rectangles, or points.
+- Answering many offline queries after sorting them by coordinate.
+
+---
