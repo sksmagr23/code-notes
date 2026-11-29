@@ -4,6 +4,7 @@ A collection of data structures & algorithms reference notes, implementations, a
 
 ## Core Topics
 * [STL (Standard Template Library)](STL/STL.md)
+* [Python](Python/python.md)
 * [Arrays](arrays/arrays.md)
 * [Strings](strings/notes.md)
 * [Sorting Algorithms](sorts/sorts.md)
