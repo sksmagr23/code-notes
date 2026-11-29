@@ -631,7 +631,7 @@ void algorithms() {
     stable_sort(v.begin(), v.end());                               // Preserves relative order of ties
 
     // Custom comparator (MUST define strict weak ordering: return false when a == b!)
-    vector<pair<int, int>> intervals = {{1, 4}, {2, 3}, {1, 2}};
+    vector<pair<int, int>> intervals = { {1, 4}, {2, 3}, {1, 2} };
     sort(intervals.begin(), intervals.end(), [](const auto& a, const auto& b) {
         if (a.second != b.second) return a.second < b.second;      // Sort by end ascending
         return a.first < b.first;                                  // Tie-break by start ascending
